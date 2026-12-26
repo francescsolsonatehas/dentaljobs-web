@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalJobs - Ofertas de trabajo para dentistas</title>
+    <meta name="description" content="Portal de empleo especializado en odontología. Conecta clínicas dentales con dentistas para ofertas fijas, suplencias y colaboraciones, con matching por especialidad, ciudad y compatibilidad.">
+    <link rel="canonical" href="https://francescsolsonatehas.github.io/dentaljobs-web/">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <meta property="og:title" content="DentalJobs - Ofertas de trabajo para dentistas">
+    <meta property="og:description" content="Portal de empleo especializado en odontología. Conecta clínicas dentales con dentistas para ofertas fijas, suplencias y colaboraciones.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://francescsolsonatehas.github.io/dentaljobs-web/">
+    <meta property="og:site_name" content="DentalJobs">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:image" content="https://francescsolsonatehas.github.io/dentaljobs-web/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DentalJobs - Ofertas de trabajo para dentistas">
+    <meta name="twitter:description" content="Portal de empleo especializado en odontología. Conecta clínicas dentales con dentistas.">
+    <meta name="twitter:image" content="https://francescsolsonatehas.github.io/dentaljobs-web/og-image.png">
+    <!-- La foto de la portada se pide ya al principio: es lo más grande de la pantalla de entrada -->
+    <link rel="preload" as="image" href="clinica.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="fonts/poppins-800-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=118541a">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org/",
+      "@type": "WebSite",
+      "name": "DentalJobs",
+      "url": "https://francescsolsonatehas.github.io/dentaljobs-web/",
+      "description": "Portal de empleo especializado en odontología: ofertas fijas, suplencias y colaboraciones entre clínicas dentales y dentistas."
+    }
+    </script>
+</head>
+<body>
+    <!-- Header -->
+    <header id="mainHeader">
+        <nav>
+            <div class="logo"><img src="logo.png" alt="" width="40" height="40">DentalJobs</div>
+            <div class="nav-buttons" id="navButtonsLogueado">
+                <button data-tooltip="Publicar una oferta o una solicitud" class="btn-primary btn-small solo-ordenador" id="btnPublicar" onclick="app.modal.abrirPublicar()">Publicar</button>
+                <button data-tooltip="Abrir tus conversaciones de chat" aria-label="Chat" class="btn-cabecera solo-ordenador" id="btnChat" onclick="app.chat.abrir()"><svg class="ico ico-chat-circle-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-chat-circle-dots"></use></svg><span class="contador contador-chat" hidden>0</span></button>
+                <button data-tooltip="Notificaciones" aria-label="Notificaciones" class="btn-cabecera" id="btnNotif" onclick="app.notificaciones.togglePanel()"><svg class="ico ico-bell" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-bell"></use></svg><span class="contador" id="notifBadge" hidden>0</span></button>
+                <button class="btn-cuenta solo-ordenador" data-abre-menu aria-haspopup="true" aria-expanded="false" aria-controls="menuCuenta" onclick="app.navegacion.alternarMenu(this)"><span class="cuenta-avatar"></span>Mi cuenta<span class="flecha" aria-hidden="true"></span></button>
+            </div>
+            <!-- Aparecen al bajar, cuando los dos botones grandes de la portada ya no se ven -->
+            <div class="nav-buttons-landing oculto" id="navButtonsLanding" style="display: none;">
+                <button data-tooltip="Entrar o registrarte como dentista" class="btn-cabecera" onclick="app.landing.seleccionarTipo('candidato')"><svg class="ico ico-stethoscope" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-stethoscope"></use></svg> Dentista</button>
+                <button data-tooltip="Entrar o registrarte como clínica" class="btn-cabecera" onclick="app.landing.seleccionarTipo('empresa')"><svg class="ico ico-hospital" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-hospital"></use></svg> Clínica</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Menú de la cuenta: cuelga de "Mi cuenta" (ordenador) o de "Tú" (barra del móvil) -->
+    <div id="menuCuenta" class="menu-cuenta" hidden>
+        <p class="menu-cuenta-nombre" id="menuCuentaNombre"></p>
+        <button type="button" onclick="app.modal.abrirPerfil()"><svg class="ico ico-user-circle" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-user-circle"></use></svg> Mi perfil</button>
+        <button type="button" class="solo-movil" id="menuMisPublicaciones" onclick="app.navegacion.ir('btnPublicaciones')"><svg class="ico ico-clipboard-text" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-clipboard-text"></use></svg> <span>Mis ofertas</span></button>
+        <button type="button" class="solo-movil" onclick="app.navegacion.ir('btnKanban')"><svg class="ico ico-kanban" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-kanban"></use></svg> Mis Postulaciones</button>
+        <button type="button" id="btnExportarCsv" onclick="app.exportar.vistaActual()"><svg class="ico ico-download-simple" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-download-simple"></use></svg> <span>Descargar en CSV</span></button>
+        <button type="button" onclick="app.invitaciones.abrir()"><svg class="ico ico-users" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-users"></use></svg> Invitar a DentalJobs</button>
+        <button type="button" class="menu-cuenta-salir" onclick="app.auth.logout()"><svg class="ico ico-sign-out" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-sign-out"></use></svg> Cerrar sesión</button>
+    </div>
+
+    <!-- Barra de abajo (solo en el móvil y con la sesión iniciada) -->
+    <div id="barraMovil" class="barra-movil" role="navigation" aria-label="Principal">
+        <button type="button" data-zona="buscar" onclick="app.navegacion.buscar()"><svg class="ico ico-magnifying-glass" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-magnifying-glass"></use></svg><span>Buscar</span></button>
+        <button type="button" data-zona="mapa" onclick="app.navegacion.ir('btnMapa')"><svg class="ico ico-map-trifold" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-map-trifold"></use></svg><span>Mapa</span></button>
+        <button type="button" class="barra-movil-publicar" onclick="app.modal.abrirPublicar()"><i><svg class="ico ico-plus" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-plus"></use></svg></i><span>Publicar</span></button>
+        <button type="button" onclick="app.chat.abrir()"><svg class="ico ico-chat-circle-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-chat-circle-dots"></use></svg><span>Chat</span><span class="contador contador-chat" hidden>0</span></button>
+        <button type="button" data-zona="mias" data-abre-menu aria-haspopup="true" aria-expanded="false" aria-controls="menuCuenta" onclick="app.navegacion.alternarMenu(this)"><svg class="ico ico-user-circle" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-user-circle"></use></svg><span>Tú</span></button>
+    </div>
+
+    <!-- Panel de notificaciones (campana) -->
+    <div id="notifPanel" style="display: none; position: fixed; top: 62px; right: 12px; width: 340px; max-width: 92vw; max-height: 70vh; overflow-y: auto; background: white; border: 1px solid var(--gray-200); border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); z-index: 3000;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border-bottom: 1px solid var(--gray-200); position: sticky; top: 0; background: white;">
+            <strong style="color: var(--primary-dark);">Notificaciones</strong>
+            <button data-tooltip="Marcar todas las notificaciones como leídas" onclick="app.notificaciones.marcarTodasLeidas()" style="background: none; border: none; color: var(--primary-dark); cursor: pointer; font-size: 0.82rem;">Marcar todas leídas</button>
+        </div>
+        <div id="notifLista"></div>
+    </div>
+
+    <!-- Portada: lo que ve quien aún no ha entrado. Cada frase describe algo que la app hace de verdad -->
+    <main id="portada">
+        <section class="portada-inicio">
+            <div class="portada-ancho">
+                <div class="portada-texto">
+                    <h1>Tu plataforma de empleo en odontología</h1>
+                    <p>Ofertas fijas, suplencias y colaboraciones para clínicas dentales y dentistas, con avisos según tu zona y tu disponibilidad.</p>
+                    <div class="portada-botones" id="portadaBotones">
+                        <button type="button" onclick="app.landing.seleccionarTipo('candidato')"><svg class="ico ico-stethoscope" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-stethoscope"></use></svg> Soy dentista</button>
+                        <button type="button" onclick="app.landing.seleccionarTipo('empresa')"><svg class="ico ico-hospital" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-hospital"></use></svg> Soy clínica</button>
+                    </div>
+                    <p class="portada-nota">Para entrar o registrarte</p>
+                </div>
+                <img class="portada-foto" src="clinica.webp" width="896" height="1195" alt="Un dentista atiende a una paciente en el sillón de la clínica" fetchpriority="high">
+            </div>
+        </section>
+
+        <section class="portada-seccion">
+            <h2>Tres maneras de trabajar</h2>
+            <ul class="portada-apartados">
+                <li class="portada-apartado type-oferta">
+                    <span class="portada-icono"><svg class="ico ico-briefcase" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-briefcase"></use></svg></span>
+                    <h3>Empleo</h3>
+                    <p>Un puesto en una clínica, a jornada completa, parcial o flexible.</p>
+                </li>
+                <li class="portada-apartado type-suplencia">
+                    <span class="portada-icono"><svg class="ico ico-siren" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-siren"></use></svg></span>
+                    <h3>Suplencias</h3>
+                    <p>Días concretos en los que una clínica necesita cubrir a alguien.</p>
+                </li>
+                <li class="portada-apartado type-colaboracion">
+                    <span class="portada-icono"><svg class="ico ico-handshake" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-handshake"></use></svg></span>
+                    <h3>Colaboraciones</h3>
+                    <p>Los mismos días cada semana, de forma continuada.</p>
+                </li>
+            </ul>
+        </section>
+
+        <section class="portada-seccion">
+            <h2>Cómo funciona</h2>
+            <ol class="portada-pasos">
+                <li>
+                    <h3>Regístrate</h3>
+                    <p>Crea tu perfil en pocos minutos, como clínica o como dentista.</p>
+                </li>
+                <li>
+                    <h3>Busca o publica</h3>
+                    <p>Encuentra lo que buscas en la lista o en el mapa, o publícalo tú.</p>
+                </li>
+                <li>
+                    <h3>Conecta</h3>
+                    <p>Habla con la otra parte por el chat de DentalJobs.</p>
+                </li>
+                <li>
+                    <h3>Acordad</h3>
+                    <p>Las condiciones las cerráis directamente las dos partes.</p>
+                </li>
+            </ol>
+        </section>
+
+        <div class="portada-seccion portada-perfiles">
+                <section class="portada-perfil">
+                    <h2><svg class="ico ico-stethoscope" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-stethoscope"></use></svg> Para dentistas</h2>
+                    <p>Indica tu zona y tu disponibilidad, y te avisamos de las suplencias, colaboraciones y ofertas que encajan contigo.</p>
+                    <ul>
+                        <li><svg class="ico ico-map-trifold" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-map-trifold"></use></svg><span>Búsqueda por kilómetros y en el mapa</span></li>
+                        <li><svg class="ico ico-file-text" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-file-text"></use></svg><span>Perfil con tu trayectoria y un CV que se genera solo</span></li>
+                        <li><svg class="ico ico-bell" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-bell"></use></svg><span>Avisos por email y en la app</span></li>
+                        <li><svg class="ico ico-kanban" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-kanban"></use></svg><span>Seguimiento de tus postulaciones</span></li>
+                    </ul>
+                    <button type="button" class="btn-primary" onclick="app.landing.seleccionarTipo('candidato')">Entrar como dentista</button>
+                </section>
+                <section class="portada-perfil">
+                    <h2><svg class="ico ico-hospital" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-hospital"></use></svg> Para clínicas</h2>
+                    <p>Publica una oferta, una suplencia o una colaboración y consulta qué dentistas hay disponibles en tu zona.</p>
+                    <ul>
+                        <li><svg class="ico ico-magnifying-glass" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-magnifying-glass"></use></svg><span>Búsqueda por especialidad, zona y disponibilidad</span></li>
+                        <li><svg class="ico ico-star" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-star"></use></svg><span>Perfiles con especialidad, trayectoria y valoraciones</span></li>
+                        <li><svg class="ico ico-calendar-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-calendar-dots"></use></svg><span>Dentistas disponibles para tu suplencia, de un vistazo</span></li>
+                        <li><svg class="ico ico-kanban" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-kanban"></use></svg><span>Gestión de las postulaciones que recibes</span></li>
+                    </ul>
+                    <button type="button" class="btn-primary" onclick="app.landing.seleccionarTipo('empresa')">Entrar como clínica</button>
+                </section>
+        </div>
+    </main>
+
+    <!-- Hero Plataforma (oculto inicialmente) -->
+    <section class="saludo" id="heroPlataforma" style="display: none;">
+        <div class="saludo-fila">
+            <h1>Ofertas de Trabajo</h1>
+            <!-- Guía "Primeros pasos" plegada: al pulsarla se abre debajo (app.onboarding) -->
+            <button type="button" id="onboardingPildora" class="onboarding-pildora" aria-expanded="false" aria-controls="onboardingCard" onclick="app.onboarding.alternar()" style="display: none;"></button>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="container" id="statsContainer" style="display: none;">
+        <div class="stats">
+            <div class="stats-grid" id="statsGrid">
+                <!-- Stats dinámicos -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div class="container" id="mainContainer" style="display: none;">
+        <!-- Onboarding: primeros pasos para activarse -->
+        <!-- Cuenta sin ciudad: aviso fijo hasta que la indique (ver app.ciudad.pintarAviso) -->
+        <div id="avisoSinCiudad" class="aviso-sin-ciudad" style="display: none;"></div>
+
+        <div id="onboardingCard" style="display: none;"></div>
+
+        <!-- Filtros -->
+        <div class="filters" id="filtros">
+            <h3 id="filtrosTitle">Todas las solicitudes</h3>
+
+            <div class="tipo-toggle">
+                <button data-tooltip="Ver las ofertas de las clínicas" class="active" id="btnTodas" onclick="app.filtros.mostrarTodas(this)">Clínicas</button>
+                <button data-tooltip="Ver perfiles" id="btnPerfiles" onclick="app.filtros.mostrarPerfiles(this)"><svg class="ico ico-user-circle" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-user-circle"></use></svg> Perfiles</button>
+                <button data-tooltip="Ver los resultados de la búsqueda en el mapa" id="btnMapa" onclick="app.mapa.abrir(this)"><svg class="ico ico-map-trifold" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-map-trifold"></use></svg> Mapa</button>
+                <button data-tooltip="Ver lo que has publicado" id="btnPublicaciones" onclick="app.filtros.mostrarMisPublicaciones(this)">Mis ofertas</button>
+                <button data-tooltip="Ver el estado de tus postulaciones en un tablero Kanban" id="btnKanban" onclick="app.filtros.mostrarKanban(this)"><svg class="ico ico-kanban" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-kanban"></use></svg> Mis Postulaciones</button>
+            </div>
+
+            <!-- Los tres apartados, cada uno con su color y cuántas hay (app.apartados) -->
+            <div class="apartados" id="apartados" role="group" aria-label="Apartado" hidden></div>
+            <!-- El elegido: en la búsqueda ("oferta", "solicitud"…) y en "Mis ofertas" -->
+            <input type="hidden" id="filterTipoPublicacionesClinica">
+            <input type="hidden" id="filterTipoMisPublicaciones">
+
+            <!-- Una fila con lo principal; el resto, en "Más filtros". En el móvil la fila es
+                 la Ciudad y lo demás ("filtro-plegable") también se abre con el botón.
+                 Qué grupos se ven en cada vista lo decide app.filtros.configurarFiltrosVista. -->
+            <div class="barra-busqueda" id="barraBusqueda">
+                <div class="filter-row" id="filterRow">
+                    <div class="filtros-principales">
+                        <!-- Una lista con las ciudades que tienen resultados, y luego el resto -->
+                        <div class="filter-group">
+                            <label for="filterCiudadLista">Ciudad</label>
+                            <select id="filterCiudadLista" onchange="app.filtros.buscar()">
+                                <option value="">Todas las ciudades</option>
+                            </select>
+                        </div>
+                        <div class="filter-group filtro-plegable">
+                            <label for="filterRadio">Radio</label>
+                            <select id="filterRadio" onchange="app.filtros.buscar()" title="Busca a esta distancia de la ciudad indicada">
+                                <option value="">Radio: solo la ciudad</option>
+                                <option value="10">Hasta 10 km</option>
+                                <option value="25">Hasta 25 km</option>
+                                <option value="50">Hasta 50 km</option>
+                                <option value="100">Hasta 100 km</option>
+                            </select>
+                        </div>
+                        <div class="filter-group filtro-plegable">
+                            <label for="filterEspecialidad">Especialidad</label>
+                            <select id="filterEspecialidad" onchange="app.filtros.buscar()">
+                                <option value="">Todas las especialidades</option>
+                            </select>
+                        </div>
+                        <div class="filter-group filtro-plegable">
+                            <label for="filterJornada">Jornada</label>
+                            <!-- Una oferta o solicitud "Flexible" sale con las dos -->
+                            <select id="filterJornada" onchange="app.publicaciones.cargar()" title="Las de jornada flexible salen con las dos">
+                                <option value="">Todas las jornadas</option>
+                                <option value="Completa">Completa</option>
+                                <option value="Parcial">Parcial</option>
+                            </select>
+                        </div>
+                        <!-- Solicitudes de empleo (clínica): cuándo pueden empezar, según el perfil del dentista -->
+                        <div class="filter-group filtro-plegable" id="filterIncorporacionGroup" style="display: none;">
+                            <label for="filterIncorporacion">Incorporación</label>
+                            <select id="filterIncorporacion" onchange="app.filtros.cambiarIncorporacion()">
+                                <option value="">Incorporación: cualquiera</option>
+                                <option value="inmediata">Incorporación inmediata</option>
+                                <option value="fecha">Incorporación antes de…</option>
+                            </select>
+                            <input id="filterIncorporacionFecha" type="date" style="display: none; margin-top: 0.4rem;" onchange="app.publicaciones.cargar()" title="Pueden empezar ese día o antes">
+                        </div>
+                        <!-- Suplencias: uno o varios días (casa con que coincida alguno) -->
+                        <div class="filter-group filtro-plegable filtro-dias" id="filterDiasGroup" style="display: none;">
+                            <label for="filterDiasBtn">Días</label>
+                            <button type="button" id="filterDiasBtn" class="filtro-dias-btn" onclick="app.filtros.abrirDias()">Cualquier día</button>
+                            <div id="filterDiasPanel" class="filtro-dias-panel" hidden>
+                                <p class="filtro-dias-ayuda" id="filterDiasAyuda"></p>
+                                <div id="filterDiasCal"></div>
+                                <div class="filtro-dias-acciones">
+                                    <button type="button" class="btn-small btn-outline" onclick="app.filtros.borrarDias()">Borrar</button>
+                                    <button type="button" class="btn-small btn-primary" onclick="app.filtros.cerrarDias()">Listo</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Colaboraciones: día de la semana y turno -->
+                        <div class="filter-group filtro-plegable" id="filterDiaSemanaGroup" style="display: none;">
+                            <label for="filterDiaSemana">Día de la semana</label>
+                            <select id="filterDiaSemana" onchange="app.publicaciones.cargar()">
+                                <option value="">Cualquier día</option>
+                                <option value="1">Lunes</option>
+                                <option value="2">Martes</option>
+                                <option value="3">Miércoles</option>
+                                <option value="4">Jueves</option>
+                                <option value="5">Viernes</option>
+                                <option value="6">Sábado</option>
+                            </select>
+                        </div>
+                        <div class="filter-group filtro-plegable" id="filterTurnoGroup" style="display: none;">
+                            <!-- El texto depende del rol (ver app.filtros.sincronizarUISuplencias) -->
+                            <label for="filterTurno" id="filterTurnoLabel">Turno</label>
+                            <select id="filterTurno" onchange="app.publicaciones.cargar()">
+                                <option value="">Cualquiera</option>
+                                <option value="manana">Mañana</option>
+                                <option value="tarde">Tarde</option>
+                                <option value="ambos">Mañana y tarde</option>
+                            </select>
+                        </div>
+                        <button type="button" id="btnMasFiltros" class="btn-mas-filtros" aria-expanded="false" aria-controls="filterRow" onclick="app.filtros.alternarMas()"></button>
+                    </div>
+                    <div class="filtros-mas">
+                        <div class="filter-group">
+                            <label for="filterQ">Buscar</label>
+                            <input id="filterQ" placeholder="Ej: implantología, invisalign…" oninput="app.publicaciones.cargar()">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterContrato">Contrato</label>
+                            <select id="filterContrato" onchange="app.publicaciones.cargar()">
+                                <option value="">Todos los tipos</option>
+                                <option value="Indefinido">Indefinido</option>
+                                <option value="Temporal">Temporal</option>
+                                <option value="Autónomo">Autónomo</option>
+                                <option value="Prácticas">Prácticas</option>
+                            </select>
+                        </div>
+                        <div class="filter-group" id="filterEquipamientoGroup" style="display: none;">
+                            <label for="filterEquipamiento">Equipamiento</label>
+                            <select id="filterEquipamiento" onchange="app.publicaciones.cargar()">
+                                <option value="">Cualquier equipamiento</option>
+                            </select>
+                        </div>
+                        <div class="filter-group" id="filterCertificacionGroup" style="display: none;">
+                            <label for="filterCertificacion">Certificación</label>
+                            <select id="filterCertificacion" onchange="app.publicaciones.cargar()">
+                                <option value="">Cualquier certificación</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterRetribucion">Retribución</label>
+                            <select id="filterRetribucion" onchange="app.publicaciones.cargar()">
+                                <option value="">Cualquiera</option>
+                                <option value="fijo">Salario fijo</option>
+                                <option value="porcentaje">% de facturación</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterSalarioMin">Salario mínimo</label>
+                            <input id="filterSalarioMin" type="number" placeholder="Ej: 20000" oninput="app.publicaciones.cargar()">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterExperienciaMin">Años de experiencia</label>
+                            <input id="filterExperienciaMin" type="number" placeholder="Ej: 3" oninput="app.publicaciones.cargar()">
+                        </div>
+                        <div class="filter-group" id="filterMiDisponibilidadGroup" style="display: none;">
+                            <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer; margin-top: 1.4rem;" title="Solo suplencias con algún día que tienes marcado en tu disponibilidad">
+                                <input id="filterMiDisponibilidad" type="checkbox" onchange="app.publicaciones.cargar()">
+                                <span><svg class="ico ico-calendar-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-calendar-dots"></use></svg> Encajan con mi disponibilidad</span>
+                            </label>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterOrden">Ordenar por</label>
+                            <select id="filterOrden" onchange="app.publicaciones.cargar()">
+                                <option value="recientes">Más recientes</option>
+                                <option value="salario">Salario</option>
+                                <option value="relevancia">Relevancia</option>
+                                <option value="compatibilidad" id="ordenCompatibilidad">Compatibilidad</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conmutador Lista / Calendario (solo en la vista de suplencias) -->
+        <div id="suplenciasVistaToggle" style="display: none; gap: 0.5rem; margin-bottom: 1rem;">
+            <button data-tooltip="Ver las suplencias en formato lista" id="btnVistaLista" class="btn-outline btn-small active" onclick="app.suplenciasCalendario.verLista()"><svg class="ico ico-clipboard-text" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-clipboard-text"></use></svg> Lista</button>
+            <button data-tooltip="Ver las suplencias en un calendario mensual" id="btnVistaCalendario" class="btn-outline btn-small" onclick="app.suplenciasCalendario.verCalendario()"><svg class="ico ico-calendar-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-calendar-dots"></use></svg> Calendario</button>
+        </div>
+
+        <!-- Vista de calendario mensual de suplencias -->
+        <div id="suplenciasCalendarioContainer" style="display: none;"></div>
+
+        <!-- Conmutador Lista / Calendario (solo en la vista de colaboraciones) -->
+        <div id="colaboracionesVistaToggle" style="display: none; gap: 0.5rem; margin-bottom: 1rem;">
+            <button data-tooltip="Ver las colaboraciones en formato lista" id="btnVistaListaColab" class="btn-outline btn-small active" onclick="app.colaboracionesCalendario.verLista()"><svg class="ico ico-clipboard-text" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-clipboard-text"></use></svg> Lista</button>
+            <button data-tooltip="Ver las colaboraciones en un calendario mensual" id="btnVistaCalendarioColab" class="btn-outline btn-small" onclick="app.colaboracionesCalendario.verCalendario()"><svg class="ico ico-calendar-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-calendar-dots"></use></svg> Calendario</button>
+        </div>
+
+        <!-- Vista de calendario mensual de colaboraciones (recurrente por día de la semana) -->
+        <div id="colaboracionesCalendarioContainer" style="display: none;"></div>
+
+        <!-- Grid de publicaciones -->
+        <div id="publicacionesContainer"></div>
+
+        <!-- Mapa: la misma búsqueda, situada (ver mapa.js) -->
+        <div id="mapaContainer" style="display: none;"></div>
+
+    </div>
+
+    <!-- Modal: Detalle de publicación -->
+    <div id="modalDetalle" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="detalleTitle">Detalle</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarDetalle()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <div id="detalleBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Publicar oferta/solicitud -->
+    <div id="modalPublicar" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalPublicarTitle">Publicar oferta</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarPublicar()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+
+            <div class="tabs" id="tabsPublicar" style="display: none;">
+                <button data-tooltip="Oferta de empleo fijo" class="tab-btn active" id="tabBtnOferta" onclick="app.modal.switchTab('oferta')"><svg class="ico ico-briefcase" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-briefcase"></use></svg> Empleo</button>
+                <button data-tooltip="Oferta de suplencia o turno suelto" class="tab-btn" id="tabBtnSuplencia" onclick="app.modal.switchTab('suplencia')" style="display: none;"><svg class="ico ico-siren" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-siren"></use></svg> Suplencia</button>
+                <button data-tooltip="Solicitud de empleo" class="tab-btn" id="tabBtnSolicitud" onclick="app.modal.switchTab('solicitud')" style="display: none;"><svg class="ico ico-briefcase" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-briefcase"></use></svg> Empleo</button>
+                <button data-tooltip="Colaboración recurrente (días fijos de la semana)" class="tab-btn" id="tabBtnColaboracion" onclick="app.modal.switchTab('colaboracion')" style="display: none;"><svg class="ico ico-handshake" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-handshake"></use></svg> Colaboración</button>
+            </div>
+
+            <!-- Tab: Oferta -->
+            <div id="tab-oferta" class="tab-content active">
+                <form class="campos" onsubmit="event.preventDefault(); app.publicaciones.crear('oferta');">
+                    <div class="form-group" id="ofertaSedeGroup" style="display: none;">
+                        <label for="ofertaSede">Ubicación *</label>
+                        <select id="ofertaSede" onchange="app.sedes.aplicarAPublicacion('oferta')">
+                            <option value="">Elige una ubicación…</option>
+                        </select>
+                        <small id="ofertaSinSedes" style="display: none; color: var(--warning-tinta); margin-top: 0.3rem;">Define la ciudad de tu clínica en "Mi perfil" → Mis datos, o crea un centro, antes de publicar.</small>
+                        <div id="ofertaSedePreview" style="margin-top: 0.6rem;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ofertaCiudad">Ciudad</label>
+                        <input id="ofertaCiudad" type="text" readonly>
+                        <small>Se toma de la ubicación elegida.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Especialidades</label>
+                        <label class="casilla">
+                          <input type="checkbox" id="ofertaMarcarTodas" onchange="app.publicaciones.marcarTodasEspecialidades('oferta')">
+                          <strong>Marcar todas</strong>
+                        </label>
+                        <div id="ofertaEspecialidadesContainer" class="opciones">
+                          <!-- Se llenarán dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="form-group tercio">
+                        <label for="ofertaContrato">Contrato</label>
+                        <select id="ofertaContrato">
+                            <option value="">Seleccionar...</option>
+                            <option value="Indefinido">Indefinido</option>
+                            <option value="Temporal">Temporal</option>
+                            <option value="Autónomo">Autónomo</option>
+                            <option value="Prácticas">Prácticas</option>
+                        </select>
+                    </div>
+                    <div class="form-group tercio">
+                        <label for="ofertaJornada">Jornada</label>
+                        <select id="ofertaJornada">
+                            <option value="">Seleccionar...</option>
+                            <option value="Completa">Completa</option>
+                            <option value="Parcial">Parcial</option>
+                            <option value="Flexible">Flexible</option>
+                        </select>
+                    </div>
+                    <div class="form-group tercio">
+                        <label for="ofertaExperiencia">Años de experiencia exigidos</label>
+                        <input id="ofertaExperiencia" type="number" min="0" placeholder="Ej: 3">
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de retribución</label>
+                        <div class="casillas">
+                            <label class="casilla">
+                                <input type="radio" name="ofertaRetribucionTipo" value="fijo" checked onchange="app.publicaciones.toggleRetribucion('oferta')">
+                                Salario fijo
+                            </label>
+                            <label class="casilla">
+                                <input type="radio" name="ofertaRetribucionTipo" value="porcentaje" onchange="app.publicaciones.toggleRetribucion('oferta')">
+                                % de facturación
+                            </label>
+                        </div>
+                        <div id="ofertaSalarioFijoGroup" style="display: flex; gap: 0.5rem;">
+                            <input id="ofertaSalarioDesde" type="number" min="0" placeholder="Desde · ej: 2000 €/mes" style="flex: 1;">
+                            <input id="ofertaSalarioHasta" type="number" min="0" placeholder="Hasta · ej: 2500 €/mes" style="flex: 1;">
+                        </div>
+                        <div id="ofertaRetribucionPorcentajeGroup" style="display: none;">
+                            <input id="ofertaRetribucionPorcentaje" type="number" min="0" max="100" placeholder="Ej: 35 (% de facturación)">
+                        </div>
+                    </div>
+                    <div class="form-group" id="ofertaEquipamientoGroup" style="display: none;">
+                        <label>Equipamiento de la clínica</label>
+                        <div id="ofertaEquipamientoContainer" class="opciones">
+                          <!-- Se llenarán dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ofertaDescripcion">Descripción</label>
+                        <textarea id="ofertaDescripcion"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Preguntas de criba <span class="opcional">(opcional, máx. 3)</span></label>
+                        <small class="antes">El candidato deberá responderlas al postularse.</small>
+                        <input class="ofertaPregunta" type="text" maxlength="200" placeholder="Ej: ¿Cuántos años de experiencia en implantología tienes?" style="margin-bottom: 0.4rem;">
+                        <input class="ofertaPregunta" type="text" maxlength="200" placeholder="Ej: ¿Tienes disponibilidad para trabajar los sábados?" style="margin-bottom: 0.4rem;">
+                        <input class="ofertaPregunta" type="text" maxlength="200" placeholder="Ej: ¿Cuándo podrías incorporarte?">
+                    </div>
+                    <h4 class="campos-titulo">Contacto</h4>
+                    <div class="form-group medio">
+                        <label for="ofertaNombreContacto">Empresa (de tu perfil)</label>
+                        <input id="ofertaNombreContacto" type="text" readonly>
+                    </div>
+                    <div class="form-group medio">
+                        <label for="ofertaEmailContacto">Email de contacto (de tu perfil)</label>
+                        <input id="ofertaEmailContacto" type="email" readonly>
+                    </div>
+                    <div class="form-group medio">
+                        <label for="ofertaTelefonoContacto">Teléfono (de la sede)</label>
+                        <input id="ofertaTelefonoContacto" type="tel" readonly>
+                    </div>
+                    <div class="modal-acciones"><button data-tooltip="Publicar esta oferta de empleo" type="submit" class="btn-primary">Publicar oferta</button></div>
+                </form>
+            </div>
+
+            <!-- Tab: Solicitud -->
+            <div id="tab-solicitud" class="tab-content">
+                <form class="campos" onsubmit="event.preventDefault(); app.publicaciones.crear('solicitud');">
+                    <div class="form-group">
+                        <label for="solicitudCiudad">Ciudad</label>
+                        <input id="solicitudCiudad" type="text" autocomplete="off" placeholder="Escribe tu municipio…">
+                        <input id="solicitudProvincia" type="hidden">
+                        <small id="solicitudCiudadHint">Por defecto, la de tu perfil. Puedes cambiarla si buscas trabajo en otra ciudad. <span id="solicitudProvinciaLabel"></span></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Especialidades</label>
+                        <label class="casilla">
+                          <input type="checkbox" id="solicitudMarcarTodas" onchange="app.publicaciones.marcarTodasEspecialidades('solicitud')">
+                          <strong>Marcar todas</strong>
+                        </label>
+                        <div id="solicitudEspecialidadesContainer" class="opciones">
+                          <!-- Se llenarán dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="form-group tercio">
+                        <label for="solicitudContrato">Contrato</label>
+                        <select id="solicitudContrato">
+                            <option value="">Seleccionar...</option>
+                            <option value="Indefinido">Indefinido</option>
+                            <option value="Temporal">Temporal</option>
+                            <option value="Autónomo">Autónomo</option>
+                            <option value="Prácticas">Prácticas</option>
+                        </select>
+                    </div>
+                    <div class="form-group tercio">
+                        <label for="solicitudJornada">Jornada</label>
+                        <select id="solicitudJornada">
+                            <option value="">Seleccionar...</option>
+                            <option value="Completa">Completa</option>
+                            <option value="Parcial">Parcial</option>
+                            <option value="Flexible">Flexible</option>
+                        </select>
+                    </div>
+                    <div class="form-group tercio">
+                        <label for="solicitudExperiencia">Años de experiencia</label>
+                        <input id="solicitudExperiencia" type="number" min="0" placeholder="Ej: 5">
+                    </div>
+                    <div class="form-group">
+                        <label for="solicitudDescripcion">Perfil y experiencia</label>
+                        <textarea id="solicitudDescripcion" placeholder="Cuéntanos sobre tu experiencia, especialización, habilidades..."></textarea>
+                    </div>
+                    <h4 class="campos-titulo">Contacto</h4>
+                    <div class="form-group medio">
+                        <label for="solicitudNombreContacto">Nombre *</label>
+                        <input id="solicitudNombreContacto" type="text" required>
+                    </div>
+                    <div class="form-group medio">
+                        <label for="solicitudEmailContacto">email *</label>
+                        <input id="solicitudEmailContacto" type="email" required>
+                    </div>
+                    <div class="form-group medio">
+                        <label for="solicitudTelefonoContacto">Teléfono</label>
+                        <input id="solicitudTelefonoContacto" type="tel" placeholder="+34 xxx xxx xxx">
+                    </div>
+                    <div class="modal-acciones"><button data-tooltip="Publicar tu solicitud de empleo" type="submit" class="btn-primary">Publicar solicitud</button></div>
+                </form>
+            </div>
+
+            <!-- Tab: Suplencia / turno suelto -->
+            <div id="tab-suplencia" class="tab-content">
+                <p class="nota nota-suplencia">Para cubrir una baja, vacaciones o un día suelto. Se muestra en la sección de Suplencias, donde los dentistas buscan disponibilidad inmediata.</p>
+                <form class="campos" onsubmit="event.preventDefault(); app.publicaciones.crear('suplencia');">
+                    <div class="form-group" id="suplenciaSedeGroup" style="display: none;">
+                        <label for="suplenciaSede">Ubicación *</label>
+                        <select id="suplenciaSede" onchange="app.sedes.aplicarAPublicacion('suplencia')">
+                            <option value="">Elige una ubicación…</option>
+                        </select>
+                        <small id="suplenciaSinSedes" style="display: none; color: var(--warning-tinta); margin-top: 0.3rem;">Define la ciudad de tu clínica en "Mi perfil" → Mis datos, o crea un centro, antes de publicar.</small>
+                        <div id="suplenciaSedePreview" style="margin-top: 0.6rem;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="suplenciaCiudad">Ciudad</label>
+                        <input id="suplenciaCiudad" type="text" readonly>
+                        <small>Se toma de la ubicación elegida.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Especialidades</label>
+                        <label class="casilla">
+                          <input type="checkbox" id="suplenciaMarcarTodas" onchange="app.publicaciones.marcarTodasEspecialidades('suplencia')">
+                          <strong>Marcar todas</strong>
+                        </label>
+                        <div id="suplenciaEspecialidadesContainer" class="opciones">
+                          <!-- Se llenarán dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Días de la suplencia *</label>
+                        <small class="antes">Marca en el calendario los días que necesitas cubrir. Pueden ser sueltos o seguidos.</small>
+                        <div style="display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 0.7rem;">
+                            <div class="form-group" style="margin: 0;">
+                                <label style="font-size: 0.8rem;">Añadir rango: desde</label>
+                                <input id="suplenciaRangoDesde" type="date">
+                            </div>
+                            <div class="form-group" style="margin: 0;">
+                                <label style="font-size: 0.8rem;">hasta</label>
+                                <input id="suplenciaRangoHasta" type="date">
+                            </div>
+                            <button data-tooltip="Añadir el rango de fechas seleccionado al calendario de la suplencia" type="button" class="btn-outline btn-small" onclick="app.publicaciones.anadirRangoCalendario('suplenciaCalendario','suplenciaRangoDesde','suplenciaRangoHasta')" style="margin-bottom: 0.15rem;">+ Añadir al calendario</button>
+                        </div>
+                        <div id="suplenciaCalendario"></div>
+                    </div>
+                    <label class="casilla">
+                        <input type="checkbox" id="suplenciaUrgente">
+                        <svg class="ico ico-siren" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-siren"></use></svg> Marcar como urgente
+                    </label>
+                    <div class="form-group">
+                        <label>Tipo de retribución</label>
+                        <div class="casillas">
+                            <label class="casilla">
+                                <input type="radio" name="suplenciaRetribucionTipo" value="fijo" checked onchange="app.publicaciones.toggleRetribucion('suplencia')">
+                                Importe fijo
+                            </label>
+                            <label class="casilla">
+                                <input type="radio" name="suplenciaRetribucionTipo" value="porcentaje" onchange="app.publicaciones.toggleRetribucion('suplencia')">
+                                % de facturación
+                            </label>
+                        </div>
+                        <div id="suplenciaSalarioFijoGroup">
+                            <input id="suplenciaSalario" type="text" placeholder="Ej: 250€/día">
+                        </div>
+                        <div id="suplenciaRetribucionPorcentajeGroup" style="display: none;">
+                            <input id="suplenciaRetribucionPorcentaje" type="number" min="0" max="100" placeholder="Ej: 35 (% de facturación)">
+                        </div>
+                    </div>
+                    <div class="form-group" id="suplenciaEquipamientoGroup" style="display: none;">
+                        <label>Equipamiento de la clínica</label>
+                        <div id="suplenciaEquipamientoContainer" class="opciones">
+                          <!-- Se llenarán dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="suplenciaDescripcion">Descripción</label>
+                        <textarea id="suplenciaDescripcion" placeholder="Motivo de la suplencia, horario, equipo disponible..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Preguntas de criba <span class="opcional">(opcional, máx. 3)</span></label>
+                        <small class="antes">El candidato deberá responderlas al postularse.</small>
+                        <input class="suplenciaPregunta" type="text" maxlength="200" placeholder="Ej: ¿Puedes incorporarte de inmediato?" style="margin-bottom: 0.4rem;">
+                        <input class="suplenciaPregunta" type="text" maxlength="200" placeholder="Ej: ¿Tienes experiencia con nuestro software de gestión?" style="margin-bottom: 0.4rem;">
+                        <input class="suplenciaPregunta" type="text" maxlength="200" placeholder="Ej: ¿Cuándo podrías incorporarte?">
+                    </div>
+                    <h4 class="campos-titulo">Contacto</h4>
+                    <div class="form-group medio">
+                        <label for="suplenciaNombreContacto">Empresa (de tu perfil)</label>
+                        <input id="suplenciaNombreContacto" type="text" readonly>
+                    </div>
+                    <div class="form-group medio">
+                        <label for="suplenciaEmailContacto">Email de contacto (de tu perfil)</label>
+                        <input id="suplenciaEmailContacto" type="email" readonly>
+                    </div>
+                    <div class="form-group medio">
+                        <label for="suplenciaTelefonoContacto">Teléfono (de la sede)</label>
+                        <input id="suplenciaTelefonoContacto" type="tel" readonly>
+                    </div>
+                    <div class="modal-acciones"><button data-tooltip="Publicar esta oferta de suplencia" type="submit" class="btn-primary">Publicar oferta</button></div>
+                </form>
+            </div>
+
+            <!-- Tab: Colaboración (clínica o dentista, días de la semana recurrentes) -->
+            <div id="tab-colaboracion" class="tab-content">
+                <p class="nota nota-colaboracion">Para contratar (o para ofrecerte como) un especialista según días fijos de la semana, no fechas concretas. La pueden publicar tanto clínicas como dentistas.</p>
+                <form class="campos" onsubmit="event.preventDefault(); app.publicaciones.crear('colaboracion');">
+                    <!-- Sub-bloque clínica: ubicación (sede), equipamiento y preguntas de criba -->
+                    <div id="colaboracionClinicaBloque">
+                        <div class="form-group" id="colaboracionSedeGroup" style="display: none;">
+                            <label for="colaboracionSede">Ubicación *</label>
+                            <select id="colaboracionSede" onchange="app.sedes.aplicarAPublicacion('colaboracion')">
+                                <option value="">Elige una ubicación…</option>
+                            </select>
+                            <small id="colaboracionSinSedes" style="display: none; color: var(--warning-tinta); margin-top: 0.3rem;">Define la ciudad de tu clínica en "Mi perfil" → Mis datos, o crea un centro, antes de publicar.</small>
+                            <div id="colaboracionSedePreview" style="margin-top: 0.6rem;"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="colaboracionCiudad">Ciudad</label>
+                            <input id="colaboracionCiudad" type="text" readonly>
+                            <small id="colaboracionCiudadHint">Se toma de la ubicación elegida.</small>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Especialidades</label>
+                        <label class="casilla">
+                          <input type="checkbox" id="colaboracionMarcarTodas" onchange="app.publicaciones.marcarTodasEspecialidades('colaboracion')">
+                          <strong>Marcar todas</strong>
+                        </label>
+                        <div id="colaboracionEspecialidadesContainer" class="opciones">
+                          <!-- Se llenarán dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Días de la semana *</label>
+                        <small class="antes">Marca mañana, tarde o ambos en cada día que necesitas cubrir (de lunes a sábado).</small>
+                        <div id="colaboracionDiasSemana"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de retribución</label>
+                        <div class="casillas">
+                            <label class="casilla">
+                                <input type="radio" name="colaboracionRetribucionTipo" value="fijo" checked onchange="app.publicaciones.toggleRetribucion('colaboracion')">
+                                Importe fijo
+                            </label>
+                            <label class="casilla">
+                                <input type="radio" name="colaboracionRetribucionTipo" value="porcentaje" onchange="app.publicaciones.toggleRetribucion('colaboracion')">
+                                % de facturación
+                            </label>
+                        </div>
+                        <div id="colaboracionSalarioFijoGroup">
+                            <input id="colaboracionSalario" type="text" placeholder="Ej: 250€/día">
+                        </div>
+                        <div id="colaboracionRetribucionPorcentajeGroup" style="display: none;">
+                            <input id="colaboracionRetribucionPorcentaje" type="number" min="0" max="100" placeholder="Ej: 35 (% de facturación)">
+                        </div>
+                    </div>
+                    <div class="form-group" id="colaboracionEquipamientoGroup" style="display: none;">
+                        <label>Equipamiento de la clínica</label>
+                        <div id="colaboracionEquipamientoContainer" class="opciones">
+                          <!-- Se llenarán dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="colaboracionDescripcion">Descripción</label>
+                        <textarea id="colaboracionDescripcion" placeholder="Qué buscas, horario, equipo disponible..."></textarea>
+                    </div>
+                    <div class="form-group" id="colaboracionPreguntasGroup" style="display: none;">
+                        <label>Preguntas de criba <span class="opcional">(opcional, máx. 3)</span></label>
+                        <small class="antes">El candidato deberá responderlas al postularse.</small>
+                        <input class="colaboracionPregunta" type="text" maxlength="200" placeholder="Ej: ¿Puedes incorporarte de inmediato?" style="margin-bottom: 0.4rem;">
+                        <input class="colaboracionPregunta" type="text" maxlength="200" placeholder="Ej: ¿Tienes experiencia con nuestro software de gestión?" style="margin-bottom: 0.4rem;">
+                        <input class="colaboracionPregunta" type="text" maxlength="200" placeholder="Ej: ¿Cuándo podrías incorporarte?">
+                    </div>
+
+                    <!-- Sub-bloque clínica: contacto de solo lectura (del perfil/sede) -->
+                    <div id="colaboracionClinicaContacto"><div class="campos">
+                    <h4 class="campos-titulo">Contacto</h4>
+                        <div class="form-group medio">
+                            <label for="colaboracionNombreContacto">Empresa (de tu perfil)</label>
+                            <input id="colaboracionNombreContacto" type="text" readonly>
+                        </div>
+                        <div class="form-group medio">
+                            <label for="colaboracionEmailContacto">Email de contacto (de tu perfil)</label>
+                            <input id="colaboracionEmailContacto" type="email" readonly>
+                        </div>
+                        <div class="form-group medio">
+                            <label for="colaboracionTelefonoContacto">Teléfono (de la sede)</label>
+                            <input id="colaboracionTelefonoContacto" type="tel" readonly>
+                        </div>
+                    </div></div>
+
+                    <!-- Sub-bloque dentista: contacto editable, igual que en Solicitud -->
+                    <div id="colaboracionDentistaContacto" style="display: none;"><div class="campos">
+                    <h4 class="campos-titulo">Contacto</h4>
+                        <div class="form-group medio">
+                            <label for="colaboracionNombreContactoDentista">Nombre *</label>
+                            <input id="colaboracionNombreContactoDentista" type="text">
+                        </div>
+                        <div class="form-group medio">
+                            <label for="colaboracionEmailContactoDentista">Email *</label>
+                            <input id="colaboracionEmailContactoDentista" type="email">
+                        </div>
+                        <div class="form-group medio">
+                            <label for="colaboracionTelefonoContactoDentista">Teléfono</label>
+                            <input id="colaboracionTelefonoContactoDentista" type="tel" placeholder="+34 xxx xxx xxx">
+                        </div>
+                    </div></div>
+
+                    <div class="modal-acciones"><button data-tooltip="Publicar esta colaboración" type="submit" id="colaboracionSubmit" class="btn-primary">Publicar oferta</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Auth Empresa -->
+    <div id="modalAuthEmpresa" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><svg class="ico ico-hospital" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-hospital"></use></svg> Acceso clínica</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarAuthEmpresa()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+
+            <div class="tabs">
+                <button data-tooltip="Iniciar sesión con tu cuenta de clínica" class="tab-btn active" onclick="app.auth.switchAuthTab('loginEmpresa')">Login</button>
+                <button data-tooltip="Crear una cuenta de clínica" class="tab-btn" onclick="app.auth.switchAuthTab('registroEmpresa')">Registro</button>
+            </div>
+
+            <!-- Tab: Login Empresa -->
+            <div id="tab-loginEmpresa" class="tab-content active">
+                <form onsubmit="event.preventDefault(); app.auth.loginEmpresa();">
+                    <div class="form-group">
+                        <label for="loginEmailEmp">Email</label>
+                        <input id="loginEmailEmp" type="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPasswordEmp">Contraseña</label>
+                        <div class="password-field">
+                            <input id="loginPasswordEmp" type="password">
+                            <button data-tooltip="Mostrar contraseña" type="button" class="password-toggle-btn" onclick="utils.togglePassword('loginPasswordEmp', this)"><svg class="ico ico-eye" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-eye"></use></svg></button>
+                        </div>
+                    </div>
+                    <button data-tooltip="Entrar con tu cuenta" type="submit" class="btn-primary" style="width: 100%;">Entrar</button>
+                    <button data-tooltip="Recuperar tu contraseña" type="button" class="btn-text btn-small" style="width: 100%; margin-top: 0.5rem;" onclick="app.auth.olvidePassword('loginEmailEmp')">¿Has olvidado tu contraseña?</button>
+                </form>
+            </div>
+
+            <!-- Tab: Registro Empresa -->
+            <div id="tab-registroEmpresa" class="tab-content">
+                <p class="nota-invitacion" hidden></p>
+                <form onsubmit="event.preventDefault(); app.auth.registroEmpresa();">
+                    <div class="form-group">
+                        <label for="regNombreEmp">Nombre de clínica *</label>
+                        <input id="regNombreEmp" type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmailEmp">Email *</label>
+                        <input id="regEmailEmp" type="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPasswordEmp">Contraseña * (mínimo 8 caracteres)</label>
+                        <input id="regPasswordEmp" type="password" minlength="8" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regCiudadEmp">Ciudad *</label>
+                        <input id="regCiudadEmp" type="text" placeholder="Escribe el municipio…" autocomplete="off" required>
+                        <input id="regProvinciaEmp" type="hidden">
+                        <small style="color: var(--gray-600); margin-top: 0.3rem; display: block;">Elige tu municipio de la lista. <span id="regProvinciaLabelEmp"></span></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regDireccionEmp">Dirección *</label>
+                        <input id="regDireccionEmp" type="text" placeholder="Calle, número, piso" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="regCodigoPostalEmp">Código Postal *</label>
+                            <input id="regCodigoPostalEmp" type="text" placeholder="28001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regPaisEmp">País *</label>
+                            <select id="regPaisEmp" required>
+                                <option value="España" selected>España</option>
+                                <option value="Portugal">Portugal</option>
+                                <option value="Francia">Francia</option>
+                                <option value="Italia">Italia</option>
+                                <option value="Alemania">Alemania</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="regMovilEmp">Móvil *</label>
+                        <input id="regMovilEmp" type="tel" placeholder="+34 600 123 456" required>
+                    </div>
+                    <label class="consentimiento-registro">
+                        <input type="checkbox" id="regTerminosEmp" required>
+                        <span>He leído y acepto la <a href="privacidad.html" target="_blank">política de privacidad</a> y los <a href="terminos.html" target="_blank">términos de uso</a> *</span>
+                    </label>
+                    <button data-tooltip="Crear tu cuenta" type="submit" class="btn-primary" style="width: 100%;">Registrarse</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Auth Candidato -->
+    <div id="modalAuthCandidato" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><svg class="ico ico-stethoscope" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-stethoscope"></use></svg> Acceso dentista</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarAuthCandidato()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+
+            <div class="tabs">
+                <button data-tooltip="Iniciar sesión con tu cuenta de dentista" class="tab-btn active" onclick="app.auth.switchAuthTab('loginCandidato')">Login</button>
+                <button data-tooltip="Crear una cuenta de dentista" class="tab-btn" onclick="app.auth.switchAuthTab('registroCandidato')">Registro</button>
+            </div>
+
+            <!-- Tab: Login Candidato -->
+            <div id="tab-loginCandidato" class="tab-content active">
+                <form onsubmit="event.preventDefault(); app.auth.loginCandidato();">
+                    <div class="form-group">
+                        <label for="loginEmailCand">Email</label>
+                        <input id="loginEmailCand" type="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPasswordCand">Contraseña</label>
+                        <div class="password-field">
+                            <input id="loginPasswordCand" type="password">
+                            <button data-tooltip="Mostrar contraseña" type="button" class="password-toggle-btn" onclick="utils.togglePassword('loginPasswordCand', this)"><svg class="ico ico-eye" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-eye"></use></svg></button>
+                        </div>
+                    </div>
+                    <button data-tooltip="Entrar con tu cuenta" type="submit" class="btn-primary" style="width: 100%;">Entrar</button>
+                    <button data-tooltip="Recuperar tu contraseña" type="button" class="btn-text btn-small" style="width: 100%; margin-top: 0.5rem;" onclick="app.auth.olvidePassword('loginEmailCand')">¿Has olvidado tu contraseña?</button>
+                </form>
+            </div>
+
+            <!-- Tab: Registro Candidato -->
+            <div id="tab-registroCandidato" class="tab-content">
+                <p class="nota-invitacion" hidden></p>
+                <form onsubmit="event.preventDefault(); app.auth.registroCandidato();">
+                    <div class="form-group">
+                        <label for="regNombreCand">Tu nombre *</label>
+                        <input id="regNombreCand" type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmailCand">Email *</label>
+                        <input id="regEmailCand" type="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPasswordCand">Contraseña * (mínimo 8 caracteres)</label>
+                        <input id="regPasswordCand" type="password" minlength="8" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regCiudadCand">Ciudad *</label>
+                        <input id="regCiudadCand" type="text" placeholder="Escribe el municipio…" autocomplete="off" required>
+                        <input id="regProvinciaCand" type="hidden">
+                        <small style="color: var(--gray-600); margin-top: 0.3rem; display: block;">Elige tu municipio de la lista: te sitúa en el mapa y en los avisos cercanos. <span id="regProvinciaLabelCand"></span></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regMovilCand">Móvil</label>
+                        <input id="regMovilCand" type="tel" placeholder="+34 600 123 456">
+                    </div>
+                    <label class="consentimiento-registro">
+                        <input type="checkbox" id="regTerminosCand" required>
+                        <span>He leído y acepto la <a href="privacidad.html" target="_blank">política de privacidad</a> y los <a href="terminos.html" target="_blank">términos de uso</a> *</span>
+                    </label>
+                    <button data-tooltip="Crear tu cuenta" type="submit" class="btn-primary" style="width: 100%;">Registrarse</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Perfil -->
+    <div id="modalPerfil" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="perfilTitle">Mi perfil</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarPerfil()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+
+            <div class="tabs">
+                <button data-tooltip="Editar tus datos personales" class="tab-btn active" id="tabDatos" onclick="app.perfil.switchTab('datos')">Mis datos</button>
+                <button data-tooltip="Sube una imagen para que aparezca junto a tu nombre" class="tab-btn" id="tabLogo" onclick="app.perfil.switchTab('logo')">Logo</button>
+                <button data-tooltip="Editar tu experiencia, formación e idiomas" class="tab-btn" id="tabTrayectoria" onclick="app.perfil.switchTab('trayectoria')">Trayectoria</button>
+                <button data-tooltip="Ver y descargar tu CV" class="tab-btn" id="tabCv" onclick="app.perfil.switchTab('cv')">Mi CV</button>
+                <button data-tooltip="Sube el archivo de tu Book" class="tab-btn" id="tabPortfolio" onclick="app.perfil.switchTab('portfolio')">Book</button>
+                <!-- Empleo, Suplencias y Colaboraciones: los tres apartados de la búsqueda.
+                     El dentista indica su disponibilidad; la clínica ve sus ofertas publicadas. -->
+                <button data-tooltip="Cuándo puedes empezar y qué jornada buscas" class="tab-btn" id="tabEmpleo" onclick="app.perfil.switchTab('empleo')"><svg class="ico ico-briefcase" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-briefcase"></use></svg> Empleo</button>
+                <button data-tooltip="Días del calendario para suplencias" class="tab-btn" id="tabSuplencias" onclick="app.perfil.switchTab('suplencias')"><svg class="ico ico-siren" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-siren"></use></svg> Suplencias</button>
+                <button data-tooltip="Días de la semana para colaboraciones" class="tab-btn" id="tabColaboraciones" onclick="app.perfil.switchTab('colaboraciones')"><svg class="ico ico-handshake" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-handshake"></use></svg> Colaboraciones</button>
+                <button data-tooltip="Configurar tus prioridades para calcular la compatibilidad con ofertas" class="tab-btn" id="tabCompatibilidad" onclick="app.perfil.switchTab('compatibilidad')"><svg class="ico ico-puzzle-piece" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-puzzle-piece"></use></svg> Compatibilidad</button>
+                <button data-tooltip="Gestionar tus fotos de perfil" class="tab-btn" id="tabFotos" onclick="app.perfil.switchTab('fotos')">Fotos</button>
+            </div>
+
+            <!-- Tab: Test de compatibilidad (mismas preguntas para dentistas y clínicas) -->
+            <div id="tab-compatibilidad" class="tab-content">
+                <h4 class="titulo-bloque"><svg class="ico ico-puzzle-piece" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-puzzle-piece"></use></svg> Test de compatibilidad</h4>
+                <p id="compatibilidadIntro" class="ayuda"></p>
+                <div id="compatibilidadPreguntas"></div>
+                <div id="compatibilidadPrioridades"></div>
+                <button data-tooltip="Guardar tus respuestas" class="btn-primary" style="margin-top: 1rem;" onclick="app.preferencias.guardar()">Guardar respuestas</button>
+            </div>
+
+            <!-- Tab: Mis datos -->
+            <div id="tab-datos" class="tab-content active">
+                <div id="misDatosContainer">
+                    <div class="siluetas" role="status"><span class="solo-lectores">Cargando…</span><i style="width:95%"></i><i style="width:80%"></i><i style="width:88%"></i><i style="width:60%"></i></div>
+                </div>
+            </div>
+
+            <!-- Tab: Disponibilidad para suplencias (dentistas) -->
+            <!-- Tab: Empleo (dentista: cuándo puede empezar y jornada) -->
+            <div id="tab-empleo" class="tab-content">
+                <h4 class="titulo-bloque"><svg class="ico ico-briefcase" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-briefcase"></use></svg> ¿Cuándo puedes empezar?</h4>
+                <p class="ayuda">Para el empleo: las clínicas lo ven en tu tarjeta y en tu perfil. Si prefieres no salir en las búsquedas de las clínicas, desactiva "Perfil visible para clínicas" en Mis datos.</p>
+                <div style="padding: 1rem; background:var(--gray-50); border:1px solid var(--gray-200); border-radius:12px;">
+                    <div style="display:flex; flex-wrap:wrap; gap:.75rem; align-items:flex-end;">
+                        <div>
+                            <label for="dispEstado" style="font-size:.85rem; color:var(--gray-700); display:block; margin-bottom:.2rem;">Disponibilidad</label>
+                            <select id="dispEstado" onchange="app.disponibilidad.actualizarFecha()">
+                                <option value="">No indicada</option>
+                                <option value="inmediata">Inmediata</option>
+                                <option value="fecha">A partir de una fecha</option>
+                            </select>
+                        </div>
+                        <div id="dispDesdeGroup" style="display:none;">
+                            <label for="dispDesde" style="font-size:.85rem; color:var(--gray-700); display:block; margin-bottom:.2rem;">Desde</label>
+                            <input id="dispDesde" type="date">
+                        </div>
+                        <div>
+                            <label for="dispJornada" style="font-size:.85rem; color:var(--gray-700); display:block; margin-bottom:.2rem;">Jornada</label>
+                            <select id="dispJornada">
+                                <option value="">No indicada</option>
+                                <option value="completa">Completa</option>
+                                <option value="parcial">Parcial</option>
+                                <option value="ambas">Completa o parcial</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button data-tooltip="Guardar tu disponibilidad" class="btn-primary" style="margin-top: 1rem;" onclick="app.disponibilidad.guardar()">Guardar disponibilidad</button>
+            </div>
+
+            <!-- Tab: Suplencias (dentista: días del calendario; clínica: sus ofertas de suplencia) -->
+            <div id="tab-suplencias" class="tab-content">
+                <div class="solo-dentista">
+                <h4 class="titulo-bloque"><svg class="ico ico-calendar-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-calendar-dots"></use></svg> Mi disponibilidad para suplencias</h4>
+                <p class="ayuda">Marca los días en los que podrías cubrir una suplencia. Ayuda a las clínicas a saber cuándo cuentan contigo, y podrás filtrar las suplencias por tus días libres.</p>
+                <div id="disponibilidadCalendario"></div>
+                <div style="margin-top: 1rem; padding: 1rem; background:var(--gray-50); border:1px solid var(--gray-200); border-radius:12px;">
+                    <label for="radioDesplazamiento" style="font-weight:600; color:var(--primary-dark); display:block; margin-bottom:.25rem;"><svg class="ico ico-map-pin" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-map-pin"></use></svg> ¿Hasta dónde te desplazas?</label>
+                    <p style="color:var(--gray-500); font-size:.82rem; margin:0 0 .5rem;">Te avisaremos de suplencias dentro de este radio desde tu ciudad, no solo en tu ciudad exacta.</p>
+                    <select id="radioDesplazamiento">
+                        <option value="0">Solo mi ciudad</option>
+                        <option value="10">Hasta 10 km</option>
+                        <option value="25">Hasta 25 km</option>
+                        <option value="30">Hasta 30 km</option>
+                        <option value="50">Hasta 50 km</option>
+                        <option value="100">Hasta 100 km</option>
+                    </select>
+                </div>
+
+                <button data-tooltip="Guardar tu disponibilidad" class="btn-primary" style="margin-top: 1rem;" onclick="app.disponibilidad.guardar()">Guardar disponibilidad</button>
+                </div>
+                <div class="solo-clinica">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+                        <p class="ayuda" style="margin:0;">Tus ofertas de suplencia activas. Son las que ven los dentistas en «Ofertas de clínicas» y en el mapa.</p>
+                        <button type="button" class="btn-primary btn-small" onclick="app.perfil.publicarNueva('suplencia')"><svg class="ico ico-plus" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-plus"></use></svg> Publicar nueva</button>
+                    </div>
+                    <div id="perfilListaSuplencia"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Colaboraciones (dentista: días de la semana; clínica: sus ofertas de colaboración) -->
+            <div id="tab-colaboraciones" class="tab-content">
+                <div class="solo-dentista">
+                <h4 class="titulo-bloque"><svg class="ico ico-handshake" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-handshake"></use></svg> Mi disponibilidad semanal para colaboraciones</h4>
+                <p class="ayuda">Marca mañana, tarde o ambos en los días de la semana en los que podrías colaborar con una clínica de forma recurrente. Sirve para las "Colaboraciones" (días fijos, no fechas concretas).</p>
+                <div id="disponibilidadSemanalDias"></div>
+
+                <button data-tooltip="Guardar tu disponibilidad" class="btn-primary" style="margin-top: 1rem;" onclick="app.disponibilidad.guardar()">Guardar disponibilidad</button>
+                </div>
+                <div class="solo-clinica">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+                        <p class="ayuda" style="margin:0;">Tus ofertas de colaboración activas. Son las que ven los dentistas en «Ofertas de clínicas» y en el mapa.</p>
+                        <button type="button" class="btn-primary btn-small" onclick="app.perfil.publicarNueva('colaboracion')"><svg class="ico ico-plus" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-plus"></use></svg> Publicar nueva</button>
+                    </div>
+                    <div id="perfilListaColaboracion"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Trayectoria profesional -->
+            <div id="tab-trayectoria" class="tab-content">
+                <h4 class="titulo-bloque"><svg class="ico ico-briefcase" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-briefcase"></use></svg> Experiencia laboral</h4>
+                <div id="trayectoriaExperienciaLista" style="margin-bottom: 1rem;"></div>
+                <form onsubmit="event.preventDefault(); app.trayectoria.crearExperiencia();" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label for="expEspecialidad">Especialidad *</label>
+                        <select id="expEspecialidad" required>
+                            <option value="">Elige una especialidad…</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expLugar">Clínica / lugar</label>
+                        <input id="expLugar" type="text" placeholder="Ej: Clínica Dental Sonrisa, Barcelona">
+                    </div>
+                    <div class="dos-columnas">
+                        <div class="form-group">
+                            <label for="expInicio">Inicio</label>
+                            <input id="expInicio" type="month">
+                        </div>
+                        <div class="form-group">
+                            <label for="expFin">Fin</label>
+                            <input id="expFin" type="month">
+                        </div>
+                    </div>
+                    <label class="casilla">
+                        <input type="checkbox" id="expActual" onchange="document.getElementById('expFin').disabled = this.checked;">
+                        Trabajo aquí actualmente
+                    </label>
+                    <div class="form-group">
+                        <label for="expDescripcion">Descripción</label>
+                        <textarea id="expDescripcion" placeholder="Funciones, logros, especialización..."></textarea>
+                    </div>
+                    <button data-tooltip="Añadir esta experiencia a tu trayectoria" type="submit" class="btn-primary" style="width: 100%;">Añadir experiencia</button>
+                </form>
+
+                <h4 class="titulo-bloque"><svg class="ico ico-graduation-cap" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-graduation-cap"></use></svg> Formación</h4>
+                <div id="trayectoriaFormacionLista" style="margin-bottom: 1rem;"></div>
+                <form onsubmit="event.preventDefault(); app.trayectoria.crearFormacion();" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label for="formTitulo">Título *</label>
+                        <input id="formTitulo" type="text" placeholder="Ej: Grado en Odontología" required>
+                    </div>
+                    <div class="dos-columnas dos-tercios">
+                        <div class="form-group">
+                            <label for="formCentro">Centro</label>
+                            <input id="formCentro" type="text" placeholder="Ej: Universidad de Barcelona">
+                        </div>
+                        <div class="form-group">
+                            <label for="formAnyo">Año</label>
+                            <input id="formAnyo" type="text" placeholder="2018">
+                        </div>
+                    </div>
+                    <button data-tooltip="Añadir esta formación a tu trayectoria" type="submit" class="btn-primary" style="width: 100%;">Añadir formación</button>
+                </form>
+
+                <h4 class="titulo-bloque"><svg class="ico ico-translate" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-translate"></use></svg> Idiomas</h4>
+                <div id="trayectoriaIdiomasLista" style="margin-bottom: 1rem;"></div>
+                <form onsubmit="event.preventDefault(); app.trayectoria.crearIdioma();">
+                    <div class="dos-columnas dos-tercios">
+                        <div class="form-group">
+                            <label for="idiomaNombre">Idioma *</label>
+                            <input id="idiomaNombre" type="text" placeholder="Ej: Inglés" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="idiomaNivel">Nivel *</label>
+                            <select id="idiomaNivel" required>
+                                <option value="">Elegir…</option>
+                                <option value="Básico">Básico</option>
+                                <option value="Intermedio">Intermedio</option>
+                                <option value="Avanzado">Avanzado</option>
+                                <option value="Nativo">Nativo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button data-tooltip="Añadir este idioma a tu perfil" type="submit" class="btn-primary" style="width: 100%;">Añadir idioma</button>
+                </form>
+            </div>
+
+            <!-- Tab: Logo (clínica) / Foto (dentista) de perfil. El rótulo, el texto de la
+                 zona de subida y el contenido se adaptan por JS según el tipo de usuario. -->
+            <div id="tab-logo" class="tab-content">
+                <div id="logoContainer">
+                    <div class="drag-drop-zone" id="logoDropZone" ondrop="event.preventDefault(); app.archivos.manejarDrop(event, 'logo')" ondragover="event.preventDefault(); document.getElementById('logoDropZone').classList.add('dragover')" ondragleave="document.getElementById('logoDropZone').classList.remove('dragover')">
+                        <p><svg class="ico ico-image" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-image"></use></svg> Sube una imagen (JPG/PNG, máx 5 MB)</p>
+                        <span>Arrastra y suelta o haz clic para seleccionar</span>
+                        <input type="file" id="logoInput" accept=".jpg,.jpeg,.png,.gif,.webp" style="display: none;" onchange="app.archivos.subirLogo()">
+                    </div>
+                    <button data-tooltip="Seleccionar la imagen" class="btn-primary" style="width: 100%; margin-top: 1rem;" onclick="document.getElementById('logoInput').click()">Seleccionar archivo</button>
+                </div>
+            </div>
+
+            <!-- Tab: CV -->
+            <div id="tab-cv" class="tab-content">
+                <div class="nota">
+                    <p style="margin: 0 0 0.75rem 0;">Tu CV se genera automáticamente con los datos de tu perfil ("Mis datos" y "Trayectoria").</p>
+                    <button data-tooltip="Descargar tu perfil en formato PDF" class="btn-outline" style="width: 100%;" onclick="app.perfil.descargarCvPdf()"><svg class="ico ico-download-simple" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-download-simple"></use></svg> Descargar mi CV en PDF</button>
+                </div>
+                <div id="cvPreview" style="margin-bottom: 1.5rem;"></div>
+            </div>
+
+            <!-- Tab: Portfolio -->
+            <div id="tab-portfolio" class="tab-content">
+                <div id="portfolioContainer"></div>
+            </div>
+
+            <!-- Tab: Fotos de la clínica -->
+            <div id="tab-fotos" class="tab-content">
+                <div id="fotosContainer">
+                    <div class="drag-drop-zone" id="fotosDropZone" ondrop="event.preventDefault(); app.archivos.manejarDrop(event, 'foto')" ondragover="event.preventDefault(); document.getElementById('fotosDropZone').classList.add('dragover')" ondragleave="document.getElementById('fotosDropZone').classList.remove('dragover')">
+                        <p><svg class="ico ico-camera" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-camera"></use></svg> Sube fotos de tu clínica (JPG/PNG, máx 10 MB, hasta 4 fotos)</p>
+                        <span>Arrastra y suelta o haz clic para seleccionar</span>
+                        <input type="file" id="fotoInput" accept=".jpg,.jpeg,.png,.gif,.webp" style="display: none;" onchange="app.archivos.subirFoto()">
+                    </div>
+                    <button id="fotoAddBtn" data-tooltip="Añadir una foto a tu perfil" class="btn-primary" style="width: 100%; margin-top: 1rem;" onclick="document.getElementById('fotoInput').click()">Añadir foto</button>
+                    <p id="fotosLimite" style="display:none;color:var(--gray-500);font-size:.85rem;text-align:center;margin-top:.5rem;"></p>
+                    <div id="fotosGallery" class="fotos-gallery" style="margin-top: 1.5rem;"></div>
+                </div>
+            </div>
+
+            <!-- Sedes de la clínica. Ya no es una pestaña aparte: vive dentro de
+                 "Mis datos", que es donde la clínica gestiona lo suyo. Se queda aquí
+                 aparcado y app.perfil lo coloca dentro del formulario al abrirlo
+                 (así el marcado y la lógica de app.sedes no se duplican). -->
+            <div id="bloqueSedes" style="display: none;">
+                <h4 class="titulo-bloque"><svg class="ico ico-hospital" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-hospital"></use></svg> Centros</h4>
+                <div id="sedesLista" style="margin-bottom: 1.5rem;"></div>
+                <h4 class="titulo-bloque"><svg class="ico ico-plus" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-plus"></use></svg> Añadir centro</h4>
+                <form onsubmit="event.preventDefault(); app.sedes.crear();">
+                    <div class="form-group">
+                        <label for="sedeNombre">Nombre del centro</label>
+                        <input id="sedeNombre" type="text" placeholder="Ej: Clínica Centro">
+                    </div>
+                    <div class="form-group">
+                        <label for="sedeCiudad">Ciudad *</label>
+                        <input id="sedeCiudad" type="text" placeholder="Escribe el municipio…" autocomplete="off" required>
+                        <input id="sedeProvincia" type="hidden">
+                        <small>Elige un municipio de la lista para fijar la provincia. <span id="sedeProvinciaLabel"></span></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="sedeDireccion">Dirección</label>
+                        <input id="sedeDireccion" type="text" placeholder="Calle, número">
+                    </div>
+                    <div class="dos-columnas">
+                        <div class="form-group">
+                            <label for="sedeCodigoPostal">Código Postal</label>
+                            <input id="sedeCodigoPostal" type="text" placeholder="08001">
+                        </div>
+                        <div class="form-group">
+                            <label for="sedeTelefono">Teléfono</label>
+                            <input id="sedeTelefono" type="tel" placeholder="+34 93 000 00 00">
+                        </div>
+                    </div>
+                    <button data-tooltip="Añadir esta sede o centro" type="submit" class="btn-primary" style="width: 100%;">Añadir centro</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Interesados / listas (candidatos, ofertas de una clínica…) -->
+    <div id="modalInteresados" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Interesados</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarInteresados()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <div id="interesadosBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Candidatos -->
+    <div id="modalCandidatos" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Candidatos</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarCandidatos()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <div id="candidatosBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Dentistas disponibles para una suplencia -->
+    <div id="modalDisponibles" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="disponiblesTitle">Dentistas disponibles</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="document.getElementById('modalDisponibles').classList.remove('active')"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <div id="disponiblesBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Restablecer contraseña (desde enlace del correo) -->
+    <div id="modalRestablecer" class="modal">
+        <div class="modal-content" style="max-width: 440px;">
+            <div class="modal-header">
+                <h2><svg class="ico ico-key" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-key"></use></svg> Nueva contraseña</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="document.getElementById('modalRestablecer').classList.remove('active')"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <form onsubmit="event.preventDefault(); app.auth.restablecerPassword();">
+                <div class="form-group">
+                    <label for="restablecerPassword">Nueva contraseña (mínimo 8 caracteres)</label>
+                    <input id="restablecerPassword" type="password" minlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label for="restablecerPasswordConfirma">Repite la contraseña</label>
+                    <input id="restablecerPasswordConfirma" type="password" minlength="8" required>
+                </div>
+                <button data-tooltip="Guardar tu nueva contraseña" type="submit" class="btn-primary" style="width: 100%;">Guardar contraseña</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Valorar (reseña) -->
+    <div id="modalResenya" class="modal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header">
+                <h2 id="resenyaTitle"><svg class="ico ico-star" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-star"></use></svg> Valorar</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="document.getElementById('modalResenya').classList.remove('active')"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <form onsubmit="event.preventDefault(); app.resenyas.enviar();">
+                <div class="form-group" style="text-align: center;">
+                    <div id="resenyaEstrellas" class="resenya-estrellas"></div>
+                    <small id="resenyaEstrellasTexto" style="color: var(--gray-600);">Elige una puntuación</small>
+                </div>
+                <div class="form-group">
+                    <label for="resenyaComentario">Comentario (opcional)</label>
+                    <textarea id="resenyaComentario" placeholder="¿Cómo fue la experiencia de trabajar juntos?"></textarea>
+                </div>
+                <button data-tooltip="Enviar tu valoración" type="submit" class="btn-primary" style="width: 100%;">Enviar valoración</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Invitar (app.invitaciones) -->
+    <div id="modalInvitar" class="modal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header">
+                <h2><svg class="ico ico-users" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-users"></use></svg> Invitar a DentalJobs</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="document.getElementById('modalInvitar').classList.remove('active')"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <div class="form-group">
+                <label for="invitarA">¿A quién invitas?</label>
+                <select id="invitarA" onchange="app.invitaciones.escribirMensaje()">
+                    <option value="clinica">A una clínica</option>
+                    <option value="dentista">A un dentista</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="invitarMensaje">Mensaje (puedes cambiarlo)</label>
+                <textarea id="invitarMensaje" rows="6"></textarea>
+                <small>Quien abra el enlace verá tu nombre.</small>
+            </div>
+            <div class="invitar-botones">
+                <button type="button" class="btn-primary" onclick="app.invitaciones.copiar()"><svg class="ico ico-link-simple" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-link-simple"></use></svg> Copiar</button>
+                <button type="button" class="btn-outline" onclick="app.invitaciones.whatsapp()"><svg class="ico ico-chat-circle-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-chat-circle-dots"></use></svg> WhatsApp</button>
+                <button type="button" class="btn-outline" onclick="app.invitaciones.correo()"><svg class="ico ico-envelope-simple" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-envelope-simple"></use></svg> Correo</button>
+            </div>
+            <p id="invitarRegistradas" class="invitar-registradas" hidden></p>
+        </div>
+    </div>
+
+    <!-- Modal: Chat / Mensajes -->
+    <div id="modalChat" class="modal ventana">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="chatTitle"><svg class="ico ico-chat-circle-dots" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-chat-circle-dots"></use></svg> Mensajes de chat</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.chat.cerrar()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <div id="chatBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Postularse con mensaje -->
+    <div id="modalPostularseForm" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Postularme</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarPostularseModal()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <div id="postulacionError" style="background: var(--danger-fondo); color: var(--danger-tinta); padding: 1rem; border-radius: 6px; margin-bottom: 1rem; display: none; border-left: 4px solid var(--danger);"></div>
+            <form onsubmit="event.preventDefault(); app.candidaturas.enviarPostulacion();">
+                <div id="postulacionPreguntas"></div>
+                <div class="form-group">
+                    <label for="postulacionMensaje">Mensaje (opcional)</label>
+                    <textarea id="postulacionMensaje" placeholder="Cuéntale al empleador por qué eres un buen candidato..." style="min-height: 120px;"></textarea>
+                </div>
+                <p style="color: var(--gray-500); font-size: 0.85rem; margin: 0 0 1rem;"><svg class="ico ico-lock-simple" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-lock-simple"></use></svg> Al enviar tu postulación, quien la reciba verá tu nombre, tu email y tu teléfono, y podrá abrirte un chat. Fuera de una postulación, no se muestran.</p>
+                <button data-tooltip="Enviar tu postulación" type="submit" class="btn-primary" style="width: 100%;">Enviar postulación</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Contactar un perfil con mensaje -->
+    <div id="modalContactarPerfil" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="contactarPerfilTitulo">Contactar</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.perfiles.cerrarContactarModal()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <div id="contactarPerfilError" style="background: var(--danger-fondo); color: var(--danger-tinta); padding: 1rem; border-radius: 6px; margin-bottom: 1rem; display: none; border-left: 4px solid var(--danger);"></div>
+            <div id="contactarPerfilAviso" style="background: var(--warning-fondo); color: var(--warning-tinta); padding: 1rem; border-radius: 6px; margin-bottom: 1rem; display: none; border-left: 4px solid var(--warning-tinta);"></div>
+            <form onsubmit="event.preventDefault(); app.perfiles.enviarContacto();">
+                <div class="form-group">
+                    <label for="contactarPerfilMensaje">Mensaje de mail</label>
+                    <textarea id="contactarPerfilMensaje" placeholder="Escribe el mensaje que recibirá con tu solicitud de contacto..." style="min-height: 120px;"></textarea>
+                    <small style="color: var(--gray-500);">Verá este mensaje junto a tu solicitud. Podréis chatear cuando la acepte.</small>
+                </div>
+                <button data-tooltip="Enviar el mensaje" type="submit" class="btn-primary" style="width: 100%;">Enviar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Aviso informativo simple, sin acción (p. ej. "tienes ese mensaje en tu correo") -->
+    <div id="modalAvisoInfo" class="modal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header">
+                <h2 id="avisoInfoTitulo">Aviso</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="app.modal.cerrarAvisoInfo()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <p id="avisoInfoMensaje" style="color: var(--gray-600); line-height: 1.6;"></p>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmación de una acción (sustituye a confirm(), poco fiable en
+         algunos navegadores/móviles: puede quedarse sin mostrarse). -->
+    <!-- Aviso: indica tu ciudad (cuentas que se registraron sin ella) -->
+    <div id="modalCiudad" class="modal">
+        <div class="modal-content" style="max-width: 460px;">
+            <div class="modal-header">
+                <h2><svg class="ico ico-map-pin" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-map-pin"></use></svg> ¿En qué ciudad estás?</h2>
+                <button data-tooltip="Más tarde" class="close-btn" onclick="app.ciudad.aplazar()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <p id="ciudadAvisoTexto" style="color: var(--gray-600); line-height: 1.6;"></p>
+            <div class="form-group">
+                <label for="ciudadAvisoInput">Ciudad *</label>
+                <input id="ciudadAvisoInput" type="text" placeholder="Escribe el municipio…" autocomplete="off">
+                <input id="ciudadAvisoProvincia" type="hidden">
+                <small style="color: var(--gray-600); margin-top: 0.3rem; display: block;">Elige tu municipio de la lista. <span id="ciudadAvisoProvinciaLabel"></span></small>
+            </div>
+            <div style="display: flex; gap: 0.8rem; margin-top: 1rem;">
+                <button class="btn-outline" style="flex: 1;" onclick="app.ciudad.aplazar()">Más tarde</button>
+                <button class="btn-primary" style="flex: 1;" onclick="app.ciudad.guardar()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalConfirmar" class="modal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header">
+                <h2 id="confirmarTitulo">Confirmar</h2>
+                <button data-tooltip="Cancelar" class="close-btn" onclick="utils.resolverConfirmar(false)"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <p id="confirmarMensaje" style="color: var(--gray-600); line-height: 1.6;"></p>
+            <div style="display: flex; gap: 0.8rem; margin-top: 1rem;">
+                <button class="btn-outline" style="flex: 1;" onclick="utils.resolverConfirmar(false)">Cancelar</button>
+                <button id="confirmarBotonOk" class="btn-primary" style="flex: 1;" onclick="utils.resolverConfirmar(true)">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Alertas de éxito/error/info (sustituye a los antiguos avisos flotantes que desaparecían solos) -->
+    <div id="modalAlerta" class="modal">
+        <div id="modalAlertaContent" class="modal-content modal-alerta" style="max-width: 420px;">
+            <div class="modal-header">
+                <h2 id="alertaTitulo">Aviso</h2>
+                <button data-tooltip="Cerrar" class="close-btn" onclick="utils.cerrarAlerta()"><svg class="ico ico-x" viewBox="0 0 256 256" aria-hidden="true"><use href="#ico-x"></use></svg></button>
+            </div>
+            <p id="alertaMensaje" style="color: var(--gray-600); line-height: 1.6;"></p>
+        </div>
+    </div>
+
+    <!-- Footer legal -->
+    <footer class="footer-legal">
+        <div>
+            <a href="aviso-legal.html">Aviso legal</a> ·
+            <a href="privacidad.html">Privacidad</a> ·
+            <a href="terminos.html">Términos de uso</a>
+        </div>
+        <div style="margin-top: 0.5rem;">© 2026 DentalJobs</div>
+    </footer>
+
+    <script src="iconos.js?v=118541a"></script>
+    <script src="config.js?v=118541a"></script>
+    <script src="data/municipios-es.js"></script>
+    <script src="app.js?v=118541a"></script>
+    <script src="mapa.js?v=118541a"></script>
+</body>
+</html>
